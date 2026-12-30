@@ -93,10 +93,7 @@ $("login").onclick=()=>doLogin($("email").value,$("password").value);
 $("guestlogin").onclick=()=>doLogin("guest","123456");
 $("signup").onclick=async()=>{if(!configured){localDemo();$("authmsg").textContent="먼저 Supabase 연결 설정이 필요합니다.";return}const {error}=await db.auth.signUp({email:$("email").value,password:$("password").value});$("authmsg").textContent=error?error.message:"가입 요청 완료. 이메일 인증이 필요할 수 있습니다."};
 $("logout").onclick=()=>db.auth.signOut();
-$("add").onclick=async()=>{const title=$("newtitle").value.trim();if(!title)return alert("키워드를 입력하세요.");$("add").disabled=true;msg("키워드 저장 중…");const {data,error}=await db.from("ideas").insert({title,note:$("newnote").value.trim(),x:60+(ideas.length%4)*260,y:60+Math.floor(ideas.length/4)*170,author_email:user.email}).select();$("add").disabled=false;if(error){msg("키워드 저장 실패: "+error.message,"bad");alert("저장 실패
-"+error.message+"
-
-Supabase의 ideas 테이블과 INSERT 정책을 확인해야 합니다.");return}$("newtitle").value="";$("newnote").value="";if(data&&data[0]){ideas.push(data[0]);render()}msg("키워드가 등록되었습니다.","ok")};
+$("add").onclick=async()=>{const title=$("newtitle").value.trim();if(!title)return alert("키워드를 입력하세요.");$("add").disabled=true;msg("키워드 저장 중…");const {data,error}=await db.from("ideas").insert({title,note:$("newnote").value.trim(),x:60+(ideas.length%4)*260,y:60+Math.floor(ideas.length/4)*170,author_email:user.email}).select();$("add").disabled=false;if(error){msg("키워드 저장 실패: "+error.message,"bad");alert("저장 실패\n"+error.message+"\n\nSupabase의 ideas 테이블과 INSERT 정책을 확인해야 합니다.");return}$("newtitle").value="";$("newnote").value="";if(data&&data[0]){ideas.push(data[0]);render()}msg("키워드가 등록되었습니다.","ok")};
 $("edit").onclick=()=>{const x=ideas.find(x=>x.id===selected);if(!x)return;$("edittitle").value=x.title;$("editnote").value=x.note||"";$("modal").classList.remove("hidden")};
 $("closemodal").onclick=()=>$("modal").classList.add("hidden");
 $("saveedit").onclick=async()=>{const title=$("edittitle").value.trim();if(!title)return alert("키워드를 입력하세요.");const {error}=await db.from("ideas").update({title,note:$("editnote").value.trim()}).eq("id",selected);if(error)alert(error.message);else $("modal").classList.add("hidden")};
