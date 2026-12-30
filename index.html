@@ -111,7 +111,7 @@ async function load(){
 }
 function subscribe(){
  if(channel)db.removeChannel(channel);
- channel=db.channel("team-idea-note").on("postgres_changes",{event:"*",schema:"public",table:"ideas"},load).on("postgres_changes",{event:"*",schema:"public",table:"idea_links"},load).subscribe(s=>{if(s==="SUBSCRIBED")msg("실시간 공동 보드 연결됨","ok")});
+ channel=db.channel("team-idea-note").on("postgres_changes",{event:"*",schema:"public",table:"ideas"},load).on("postgres_changes",{event:"*",schema:"public",table:"idea_links"},load).on("postgres_changes",{event:"*",schema:"public",table:"storyboards"},loadStories).on("postgres_changes",{event:"*",schema:"public",table:"storyboard_scenes"},loadScenes).subscribe(s=>{if(s==="SUBSCRIBED")msg("실시간 공동 보드 연결됨","ok")});
 }
 function render(){
  $("count").textContent="키워드 "+ideas.length+"개";
