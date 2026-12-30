@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEAM IDEA NOTE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#1e2932;--panel:#26343e;--panel2:#30414d;--line:#9aabb6;--text:#edf3f6;--muted:#aab8c1;--accent:#a6d8cf;--danger:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #60717d;border-radius:9px;background:#354752;color:var(--text);padding:9px 13px}button.primary{background:var(--accent);color:#17252b;border-color:var(--accent);font-weight:700}button.ghost{background:transparent}button.danger{color:var(--danger)}input,textarea{width:100%;border:1px solid #52636f;border-radius:8px;background:#17222a;color:var(--text);padding:10px;outline:none}textarea{min-height:90px;resize:vertical}header{height:68px;border-bottom:1px solid #3d4b55;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}h1{font-size:18px;letter-spacing:.08em;margin:0}h1 span{color:var(--accent)}.sub{font-size:12px;color:var(--muted)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 68px)}aside{padding:20px;border-right:1px solid #3d4b55;background:#202c35}.section{margin-bottom:22px}.section h2{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 10px}.field{display:grid;gap:7px;margin-bottom:10px}.field label{font-size:12px;color:var(--muted)}.help{font-size:12px;color:var(--muted)}.main{min-width:0;display:flex;flex-direction:column}.boardtop{padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #3d4b55}.board{position:relative;min-height:calc(100vh - 130px);overflow:auto;background-image:radial-gradient(#40515d 1px,transparent 1px);background-size:22px 22px}.canvas{position:relative;width:1400px;height:850px}.edges{position:absolute;inset:0;width:1400px;height:850px;pointer-events:none}.edge{stroke:#a8b7c0;stroke-width:1.6}.node{position:absolute;width:190px;min-height:86px;border:1px solid #c1cbd1;background:#202b34;box-shadow:0 8px 22px #0003;padding:11px 13px;cursor:grab}.node:active{cursor:grabbing}.node strong{display:block;font-size:14px;margin-bottom:5px;overflow-wrap:anywhere}.node small{color:var(--muted);font-size:11px}.node p{font-size:12px;color:#c7d2d8;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.node.selected{outline:2px solid var(--accent);outline-offset:3px}.cards{display:none;padding:18px;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start}.idea-card{background:var(--panel);border:1px solid #52636f;border-radius:12px;padding:14px}.idea-card h3{font-size:15px;margin:0 0 6px}.idea-card p{color:#c7d2d8;font-size:13px;white-space:pre-wrap}.tag{font-size:11px;color:var(--accent)}.status{font-size:12px;color:var(--muted)}.status.ok{color:#a6d8cf}.status.bad{color:var(--danger)}.auth{max-width:420px;margin:9vh auto;padding:26px;background:var(--panel);border:1px solid #52636f;border-radius:16px}.auth h2{margin:0 0 6px}.auth .field{margin-top:14px}.authactions{display:flex;gap:8px;margin-top:14px}.hidden{display:none!important}.empty{color:var(--muted);padding:35px;text-align:center}.modalback{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:18px;z-index:5}.modal{width:min(480px,100%);background:var(--panel);border:1px solid #637581;border-radius:14px;padding:20px}.modal h2{margin:0 0 14px;font-size:18px}.modalfoot{display:flex;justify-content:space-between;gap:8px;margin-top:14px}.pill{border:1px solid #52636f;border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}@media(max-width:760px){header{padding:0 14px}.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #3d4b55}.board{min-height:65vh}.canvas{height:760px}.boardtop{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<section id="auth" class="auth">
+ <h2>TEAM <span style="color:var(--accent)">IDEA NOTE</span></h2><div class="sub">두 사람이 함께 만드는 아이디어 지도</div>
+ <div class="field"><label>이메일</label><input id="email" type="email" autocomplete="email" placeholder="이메일 주소"></div>
+ <div class="field"><label>비밀번호</label><input id="password" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)"></div>
+ <div class="authactions"><button class="primary" id="login">로그인</button><button id="signup">계정 만들기</button></div>
+ <p id="authmsg" class="help">처음 사용하는 팀원은 계정을 만든 뒤 로그인하세요.</p>
+</section>
+<div id="app" class="hidden">
+<header><div><h1>TEAM <span>IDEA NOTE</span></h1><div class="sub">생각을 기록하고, 연결하고, 함께 발전시키세요.</div></div><div class="toolbar"><span id="who" class="sub"></span><button id="logout" class="ghost">로그아웃</button></div></header>
+<div class="layout">
+<aside>
+ <div class="section"><h2>새 키워드</h2>
+  <div class="field"><label>키워드</label><input id="newtitle" maxlength="80" placeholder="예: 신규 사업 아이디어"></div>
+  <div class="field"><label>아이디어 노트</label><textarea id="newnote" placeholder="관련 생각이나 메모를 적어주세요."></textarea></div>
+  <button class="primary" id="add" style="width:100%">＋ 키워드 등록</button>
+ </div>
+ <div class="section"><h2>선택한 키워드</h2><div id="selectedInfo" class="help">지도에서 키워드를 선택하세요.</div><div class="toolbar" style="margin-top:10px"><button id="edit" disabled>수정</button><button id="delete" class="danger" disabled>삭제</button></div></div>
+ <div class="section"><h2>키워드 연결</h2><div class="field"><label>연결할 키워드</label><select id="target" style="width:100%;padding:10px;background:#17222a;color:white;border:1px solid #52636f;border-radius:8px"></select></div><button id="connect" style="width:100%" disabled>선택한 키워드와 연결</button><p class="help">키워드 하나를 선택한 뒤 다른 키워드를 골라 연결하세요.</p></div>
+ <div class="section"><h2>검색</h2><input id="search" placeholder="키워드 검색"></div>
+ <div class="section"><div class="status" id="sync">연결 상태 확인 중…</div><p class="help">변경 사항은 로그인한 팀원에게 실시간으로 공유됩니다.</p></div>
+</aside>
+<main class="main">
+ <div class="boardtop"><div><strong id="count">키워드 0개</strong> <span class="pill">공동 보드</span></div><div class="toolbar"><button id="mapview" class="primary">연결 지도</button><button id="cardview">카드 보기</button><button id="recenter">화면 새로고침</button></div></div>
+ <div id="board" class="board"><div id="canvas" class="canvas"><svg id="edges" class="edges"></svg><div id="nodes"></div></div></div>
+ <div id="cards" class="cards"></div>
+</main>
+</div>
+</div>
+<div id="modal" class="modalback hidden"><div class="modal"><h2>키워드 수정</h2><div class="field"><label>키워드</label><input id="edittitle" maxlength="80"></div><div class="field"><label>아이디어 노트</label><textarea id="editnote"></textarea></div><div class="modalfoot"><button id="closemodal">취소</button><button id="saveedit" class="primary">저장</button></div></div></div>
+<script>
+const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY";
+let db=null,user=null,ideas=[],links=[],selected=null,mode="map",drag=null,channel=null;
+const $=id=>document.getElementById(id);
+const configured=!SUPABASE_URL.startsWith("YOUR_")&&!SUPABASE_ANON_KEY.startsWith("YOUR_");
+function msg(t,kind=""){ $("sync").textContent=t;$("sync").className="status "+kind}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function localDemo(){msg("Supabase 연결 설정 전입니다. 실제 공동 저장은 아직 활성화되지 않았습니다.","bad")}
+async function start(){
+ if(!configured){localDemo();return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session}}=await db.auth.getSession();
+ if(session){user=session.user;await enter()}else{$("auth").classList.remove("hidden")}
+ db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!user){user=session.user;await enter()}else if(!session){user=null;$("app").classList.add("hidden");$("auth").classList.remove("hidden")}});
+}
+async function enter(){
+ $("auth").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=user.email;
+ await load(); subscribe();
+}
+async function load(){
+ const [a,b]=await Promise.all([db.from("ideas").select("*").order("created_at"),db.from("idea_links").select("*")]);
+ if(a.error||b.error){msg("데이터를 불러오지 못했습니다: "+(a.error||b.error).message,"bad");return}
+ ideas=a.data||[];links=b.data||[];render();msg("실시간 공동 보드 연결됨","ok");
+}
+function subscribe(){
+ if(channel)db.removeChannel(channel);
+ channel=db.channel("team-idea-note").on("postgres_changes",{event:"*",schema:"public",table:"ideas"},load).on("postgres_changes",{event:"*",schema:"public",table:"idea_links"},load).subscribe(s=>{if(s==="SUBSCRIBED")msg("실시간 공동 보드 연결됨","ok")});
+}
+function render(){
+ $("count").textContent="키워드 "+ideas.length+"개";
+ const q=$("search").value.trim().toLowerCase(),shown=ideas.filter(x=>(x.title+" "+(x.note||"")).toLowerCase().includes(q));
+ $("target").innerHTML=ideas.filter(x=>x.id!==selected).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
+ $("nodes").innerHTML=shown.map((x,i)=>{const px=Number(x.x??60+(i%4)*260),py=Number(x.y??60+Math.floor(i/4)*170);return '<div class="node '+(selected===x.id?'selected':'')+'" data-id="'+esc(x.id)+'" style="left:'+px+'px;top:'+py+'px"><strong>'+esc(x.title)+'</strong><small>'+esc(x.author_name||x.author_email||"팀원")+'</small>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div>'}).join("");
+ $("edges").innerHTML=links.map(l=>{const a=ideas.find(x=>x.id===l.from_id),b=ideas.find(x=>x.id===l.to_id);if(!a||!b)return "";const ax=Number(a.x??60)+95,ay=Number(a.y??60)+43,bx=Number(b.x??60)+95,by=Number(b.y??60)+43;return '<line class="edge" x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'"/>'}).join("");
+ $("cards").innerHTML=shown.map(x=>'<article class="idea-card"><span class="tag">'+esc(x.author_name||x.author_email||"팀원")+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.note||"메모 없음")+'</p><button data-card="'+esc(x.id)+'">선택</button></article>').join("")||'<div class="empty">등록된 키워드가 없습니다.</div>';
+ document.querySelectorAll(".node").forEach(n=>{n.addEventListener("click",()=>choose(n.dataset.id));n.addEventListener("pointerdown",e=>beginDrag(e,n))});
+ document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>choose(b.dataset.card));
+ const x=ideas.find(x=>x.id===selected);$("selectedInfo").textContent=x?x.title+" — "+(x.note||"메모 없음"):"지도에서 키워드를 선택하세요.";
+ $("edit").disabled=!x;$("delete").disabled=!x;$("connect").disabled=!x||ideas.length<2;
+}
+function choose(id){selected=id;render()}
+async function beginDrag(e,node){
+ if(e.button!==0)return;const id=node.dataset.id,x0=e.clientX,y0=e.clientY,idea=ideas.find(x=>x.id===id);if(!idea)return;
+ const startX=Number(idea.x??parseFloat(node.style.left)),startY=Number(idea.y??parseFloat(node.style.top));node.setPointerCapture(e.pointerId);
+ const move=ev=>{const scale=1;node.style.left=(startX+ev.clientX-x0)+"px";node.style.top=(startY+ev.clientY-y0)+"px"};
+ const end=async ev=>{node.removeEventListener("pointermove",move);node.removeEventListener("pointerup",end);const nx=startX+ev.clientX-x0,ny=startY+ev.clientY-y0;const {error}=await db.from("ideas").update({x:nx,y:ny}).eq("id",id);if(error)msg("위치 저장 실패: "+error.message,"bad");else{idea.x=nx;idea.y=ny;render()}};
+ node.addEventListener("pointermove",move);node.addEventListener("pointerup",end);
+}
+$("login").onclick=async()=>{if(!configured){localDemo();$("authmsg").textContent="먼저 Supabase 연결 설정이 필요합니다.";return}const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});$("authmsg").textContent=error?error.message:"로그인 중…"};
+$("signup").onclick=async()=>{if(!configured){localDemo();$("authmsg").textContent="먼저 Supabase 연결 설정이 필요합니다.";return}const {error}=await db.auth.signUp({email:$("email").value,password:$("password").value});$("authmsg").textContent=error?error.message:"가입 요청 완료. 이메일 인증이 필요할 수 있습니다."};
+$("logout").onclick=()=>db.auth.signOut();
+$("add").onclick=async()=>{const title=$("newtitle").value.trim();if(!title)return alert("키워드를 입력하세요.");const {error}=await db.from("ideas").insert({title,note:$("newnote").value.trim(),x:60+(ideas.length%4)*260,y:60+Math.floor(ideas.length/4)*170,author_email:user.email});if(error)alert(error.message);else{$("newtitle").value="";$("newnote").value=""}};
+$("edit").onclick=()=>{const x=ideas.find(x=>x.id===selected);if(!x)return;$("edittitle").value=x.title;$("editnote").value=x.note||"";$("modal").classList.remove("hidden")};
+$("closemodal").onclick=()=>$("modal").classList.add("hidden");
+$("saveedit").onclick=async()=>{const title=$("edittitle").value.trim();if(!title)return alert("키워드를 입력하세요.");const {error}=await db.from("ideas").update({title,note:$("editnote").value.trim()}).eq("id",selected);if(error)alert(error.message);else $("modal").classList.add("hidden")};
+$("delete").onclick=async()=>{if(!selected||!confirm("이 키워드와 연결을 삭제할까요?"))return;const {error}=await db.from("ideas").delete().eq("id",selected);if(error)alert(error.message);else selected=null};
+$("connect").onclick=async()=>{const to=$("target").value;if(!selected||!to||selected===to)return;const exists=links.some(l=>(l.from_id===selected&&l.to_id===to)||(l.from_id===to&&l.to_id===selected));if(exists)return alert("이미 연결되어 있습니다.");const {error}=await db.from("idea_links").insert({from_id:selected,to_id:to});if(error)alert(error.message)};
+$("search").oninput=render;
+$("mapview").onclick=()=>{mode="map";$("board").style.display="block";$("cards").style.display="none";$("mapview").classList.add("primary");$("cardview").classList.remove("primary")};
+$("cardview").onclick=()=>{mode="cards";$("board").style.display="none";$("cards").style.display="grid";$("cardview").classList.add("primary");$("mapview").classList.remove("primary")};
+$("recenter").onclick=()=>{ $("search").value="";render();$("board").scrollTo({left:0,top:0,behavior:"smooth"})};
+start();
+</script>
+</body></html>
