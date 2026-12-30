@@ -1,0 +1,2 @@
+# team-idea-note
+idea
