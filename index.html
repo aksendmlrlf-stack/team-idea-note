@@ -40,8 +40,8 @@
 </div>
 <div id="modal" class="modalback hidden"><div class="modal"><h2>키워드 수정</h2><div class="field"><label>키워드</label><input id="edittitle" maxlength="80"></div><div class="field"><label>아이디어 노트</label><textarea id="editnote"></textarea></div><div class="modalfoot"><button id="closemodal">취소</button><button id="saveedit" class="primary">저장</button></div></div></div>
 <script>
-const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL="https://oujvlnkcbwtdyjhkspfy.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY="sb_publishable_Jxswrr_2Tvx2H3CUdnTC6Q_0tkl7LQr";
 let db=null,user=null,ideas=[],links=[],selected=null,mode="map",drag=null,channel=null;
 const $=id=>document.getElementById(id);
 const configured=!SUPABASE_URL.startsWith("YOUR_")&&!SUPABASE_ANON_KEY.startsWith("YOUR_");
