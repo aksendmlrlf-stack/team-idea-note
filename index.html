@@ -140,7 +140,6 @@ function drawScenes(){
  });
  document.querySelectorAll("[data-image]").forEach(el=>el.onchange=async()=>{const file=el.files[0];if(!file)return;if(file.size>8*1024*1024){alert("이미지는 8MB 이하로 올려주세요.");return}const path=activeStory+"/"+el.dataset.image+"-"+Date.now()+"-"+file.name.replace(/[^a-z0-9.]/gi,"");storyStatus("이미지 업로드 중…");const up=await db.storage.from("storyboard-images").upload(path,file,{contentType:file.type});if(up.error){storyStatus("업로드 실패: "+up.error.message);return}const saved=await db.from("storyboard_scenes").update({image_path:path,updated_at:new Date().toISOString()}).eq("id",el.dataset.image);if(saved.error){storyStatus("경로 저장 실패: "+saved.error.message);return}await loadScenes();storyStatus("이미지 저장 완료")});
 }
-$("savestory").onclick=saveStoryChanges;
 $("newstory").onclick=async()=>{const title=prompt("스토리보드 제목","새 스토리보드");if(!title?.trim())return;const r=await db.from("storyboards").insert({title:title.trim(),author_email:user.email}).select().single();if(r.error){alert(r.error.message);return}activeStory=r.data.id;await loadStories()};
 $("addscene").onclick=async()=>{if(!activeStory){alert("먼저 스토리보드를 만들어 주세요.");return}const r=await db.from("storyboard_scenes").insert({storyboard_id:activeStory,scene_order:storyScenes.length+1,title:"새 장면"});if(r.error)alert(r.error.message);else await loadScenes()};
 $("printstory").onclick=()=>window.print();
