@@ -93,7 +93,50 @@ $("login").onclick=()=>doLogin($("email").value,$("password").value);
 $("guestlogin").onclick=()=>doLogin("guest","123456");
 $("signup").onclick=async()=>{if(!configured){localDemo();$("authmsg").textContent="먼저 Supabase 연결 설정이 필요합니다.";return}const {error}=await db.auth.signUp({email:$("email").value,password:$("password").value});$("authmsg").textContent=error?error.message:"가입 요청 완료. 이메일 인증이 필요할 수 있습니다."};
 $("logout").onclick=()=>db.auth.signOut();
-$("add").onclick=async()=>{const title=$("newtitle").value.trim();if(!title)return alert("키워드를 입력하세요.");$("add").disabled=true;msg("키워드 저장 중…");const {data,error}=await db.from("ideas").insert({title,note:$("newnote").value.trim(),x:60+(ideas.length%4)*260,y:60+Math.floor(ideas.length/4)*170,author_email:user.email}).select();$("add").disabled=false;if(error){msg("키워드 저장 실패: "+error.message,"bad");alert("저장 실패\n"+error.message+"\n\nSupabase의 ideas 테이블과 INSERT 정책을 확인해야 합니다.");return}$("newtitle").value="";$("newnote").value="";if(data&&data[0]){ideas.push(data[0]);render()}msg("키워드가 등록되었습니다.","ok")};
+$("add").onclick = async () => {
+  const title = $("newtitle").value.trim();
+
+  if (!title) return alert("키워드를 입력하세요.");
+
+  const { data: sessionData, error: sessionError } =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    alert("로그인 세션이 없습니다. 다시 로그인해 주세요.");
+    return;
+  }
+
+  const currentUser = sessionData.session.user;
+
+  console.log("현재 로그인 사용자:", currentUser);
+
+  $("add").disabled = true;
+
+  const { data, error } = await db
+    .from("ideas")
+    .insert({
+      title: title,
+      note: $("newnote").value.trim(),
+      author_email: currentUser.email,
+      x: 60,
+      y: 60
+    })
+    .select();
+
+  $("add").disabled = false;
+
+  if (error) {
+    console.error("키워드 등록 오류:", error);
+    alert("등록 실패: " + error.message);
+    return;
+  }
+
+  $("newtitle").value = "";
+  $("newnote").value = "";
+
+  alert("키워드 등록 성공!");
+  await load();
+};
 $("edit").onclick=()=>{const x=ideas.find(x=>x.id===selected);if(!x)return;$("edittitle").value=x.title;$("editnote").value=x.note||"";$("modal").classList.remove("hidden")};
 $("closemodal").onclick=()=>$("modal").classList.add("hidden");
 $("saveedit").onclick=async()=>{const title=$("edittitle").value.trim();if(!title)return alert("키워드를 입력하세요.");const {error}=await db.from("ideas").update({title,note:$("editnote").value.trim()}).eq("id",selected);if(error)alert(error.message);else $("modal").classList.add("hidden")};
