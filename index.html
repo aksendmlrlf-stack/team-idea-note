@@ -140,7 +140,8 @@ async function loadIntegratedView(){
  document.querySelectorAll("[data-open-integrated]").forEach(b=>b.onclick=async()=>{activeStory=b.dataset.openIntegrated;$("integratedpanel").style.display="none";$("storypanel").style.display="grid";$("integratedview").classList.remove("primary");$("storyview").classList.add("primary");await loadScenes();drawStoryList()});
 }
 $("integratedview").onclick=loadIntegratedView;
-\nfunction localDemo(){msg("Supabase 연결 설정 전입니다. 실제 공동 저장은 아직 활성화되지 않았습니다.","bad")}
+
+function localDemo(){msg("Supabase 연결 설정 전입니다. 실제 공동 저장은 아직 활성화되지 않았습니다.","bad")}
 async function start(){
  if(!configured){localDemo();return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
