@@ -88,7 +88,7 @@ function drawScenes(){
   const ctx=canvas.getContext("2d");ctx.lineCap="round";ctx.lineJoin="round";
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
   const card=canvas.closest("[data-scene]"),preview=card.querySelector(".scene-preview");
-  const previewSrc=preview&&preview.getAttribute("src");if(previewSrc){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,canvas.width,canvas.height);img.src=previewSrc}
+  const previewSrc=preview&&preview.getAttribute("src");if(previewSrc){const img=new Image();img.crossOrigin="anonymous";img.onload=()=>{try{ctx.drawImage(img,0,0,canvas.width,canvas.height)}catch(err){console.warn("기존 이미지 불러오기 실패:",err)}};img.onerror=()=>console.warn("기존 이미지를 캔버스 배경으로 불러오지 못했습니다.");img.src=previewSrc}
   let drawing=false,erase=false,last=null;
   const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}};
   canvas.onpointerdown=e=>{drawing=true;canvas.setPointerCapture(e.pointerId);last=point(e)};
