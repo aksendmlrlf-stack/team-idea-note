@@ -143,13 +143,13 @@ $("savestory").onclick=saveStoryChanges;
 $("newstory").onclick=async()=>{const title=prompt("스토리보드 제목","새 스토리보드");if(!title?.trim())return;const r=await db.from("storyboards").insert({title:title.trim(),author_email:user.email}).select().single();if(r.error){alert(r.error.message);return}activeStory=r.data.id;await loadStories()};
 $("addscene").onclick=async()=>{if(!activeStory){alert("먼저 스토리보드를 만들어 주세요.");return}const r=await db.from("storyboard_scenes").insert({storyboard_id:activeStory,scene_order:storyScenes.length+1,title:"새 장면"});if(r.error)alert(r.error.message);else await loadScenes()};
 $("printstory").onclick=()=>window.print();
-$("storyview").onclick=async()=>{$("board").style.display="none";$("cards").style.display="none";$("integratedpanel").style.display="none";$("storypanel").style.display="grid";$("storyview").classList.add("primary");$("integratedview").classList.remove("primary");$("mapview").classList.remove("primary");$("cardview").classList.remove("primary");await loadStories()};
+$("storyview").onclick=async()=>{$("mapstorypanel").style.display="none";$("map-split").style.display="none";$("board").style.display="none";$("cards").style.display="none";$("integratedpanel").style.display="none";$("storypanel").style.display="grid";$("storyview").classList.add("primary");$("integratedview").classList.remove("primary");$("mapview").classList.remove("primary");$("cardview").classList.remove("primary");await loadStories()};
 $("mapview").addEventListener("click",()=>{$("storypanel").style.display="none";$("integratedpanel").style.display="none"});
 $("cardview").addEventListener("click",()=>{$("storypanel").style.display="none";$("integratedpanel").style.display="none"});
 
 
 async function loadIntegratedView(){
- $("board").style.display="none";$("cards").style.display="none";$("storypanel").style.display="none";$("integratedpanel").style.display="grid";
+ $("map-split").style.display="none";$("board").style.display="none";$("cards").style.display="none";$("storypanel").style.display="none";$("integratedpanel").style.display="grid";
  $("mapview").classList.remove("primary");$("cardview").classList.remove("primary");$("storyview").classList.remove("primary");$("integratedview").classList.add("primary");
  const res=await db.from("storyboard_scenes").select("id,storyboard_id,idea_id,title,image_path");
  if(res.error){$("integratedcontent").innerHTML='<p class="empty">연결 정보를 불러오지 못했습니다: '+esc(res.error.message)+'</p>';return}
@@ -284,8 +284,8 @@ $("saveedit").onclick=async()=>{const title=$("edittitle").value.trim();if(!titl
 $("delete").onclick=async()=>{if(!selected||!confirm("이 키워드와 연결을 삭제할까요?"))return;const {error}=await db.from("ideas").delete().eq("id",selected);if(error)alert(error.message);else selected=null};
 $("connect").onclick=async()=>{const to=$("target").value;if(!selected||!to||selected===to)return;const exists=links.some(l=>(l.from_id===selected&&l.to_id===to)||(l.from_id===to&&l.to_id===selected));if(exists)return alert("이미 연결되어 있습니다.");const {error}=await db.from("idea_links").insert({from_id:selected,to_id:to});if(error)alert(error.message)};
 $("search").oninput=render;
-$("mapview").onclick=()=>{mode="map";$("board").style.display="block";$("cards").style.display="none";$("mapview").classList.add("primary");$("cardview").classList.remove("primary")};
-$("cardview").onclick=()=>{mode="cards";$("board").style.display="none";$("cards").style.display="grid";$("cardview").classList.add("primary");$("mapview").classList.remove("primary")};
+$("mapview").onclick=()=>{mode="map";$("map-split").style.display="grid";$("mapstorypanel").style.display="block";$("board").style.display="block";$("cards").style.display="none";$("mapview").classList.add("primary");$("cardview").classList.remove("primary")};
+$("cardview").onclick=()=>{mode="cards";$("map-split").style.display="none";$("board").style.display="none";$("cards").style.display="grid";$("cardview").classList.add("primary");$("mapview").classList.remove("primary")};
 $("recenter").onclick=()=>{ $("search").value="";render();$("board").scrollTo({left:0,top:0,behavior:"smooth"})};
 start();
 </script>
